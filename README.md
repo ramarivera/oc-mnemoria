@@ -1,8 +1,8 @@
 # oc-mnemoria
 
-[![CI](https://github.com/one-bit/oc-mnemoria/actions/workflows/ci.yml/badge.svg)](https://github.com/one-bit/oc-mnemoria/actions/workflows/ci.yml)
-[![npm](https://img.shields.io/npm/v/oc-mnemoria)](https://www.npmjs.com/package/oc-mnemoria)
-[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-181717?logo=githubsponsors)](https://github.com/sponsors/one-bit)
+[![CI](https://github.com/ramarivera/oc-mnemoria/actions/workflows/ci.yml/badge.svg)](https://github.com/ramarivera/oc-mnemoria/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/%40ramarivera%2Foc-mnemoria)](https://www.npmjs.com/package/@ramarivera/oc-mnemoria)
+[![Sponsor](https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-181717?logo=githubsponsors)](https://github.com/sponsors/ramarivera)
 
 Persistent shared memory for [OpenCode](https://opencode.ai) agents, powered
 by [mnemoria](https://crates.io/crates/mnemoria).
@@ -16,7 +16,7 @@ building new features.
 No pressure at all - starring the repo, sharing it, or giving feedback also
 means a lot.
 
-[Become a sponsor](https://github.com/sponsors/one-bit)
+[Become a sponsor](https://github.com/sponsors/ramarivera)
 
 ## What it does
 
@@ -31,7 +31,7 @@ what the plan agent decided; the review agent can recall bugs the build agent
 fixed. No context is lost between roles.
 
 Memories are stored locally in an append-only binary file using
-[mnemoria](https://github.com/one-bit/mnemoria) — a Rust engine with hybrid
+[mnemoria](https://crates.io/crates/mnemoria) — a Rust engine with hybrid
 BM25 + semantic search, CRC32 checksum chains, and corruption recovery.
 
 ## Prerequisites
@@ -45,7 +45,7 @@ BM25 + semantic search, CRC32 checksum chains, and corruption recovery.
 Run the install script in your project directory:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/one-bit/oc-mnemoria/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ramarivera/oc-mnemoria/main/install.sh | sh
 ```
 
 The script:

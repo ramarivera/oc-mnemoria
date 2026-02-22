@@ -1,6 +1,6 @@
 {
-  "name": "oc-mnemoria",
-  "version": "0.3.3",
+  "name": "@ramarivera/oc-mnemoria",
+  "version": "0.3.3-ramarivera.0",
   "description": "Persistent shared memory (hive mind) for OpenCode agents, powered by the mnemoria Rust engine",
   "type": "module",
   "main": "dist/index.js",
@@ -48,15 +48,15 @@
     "context-persistence",
     "semantic-search"
   ],
-  "author": "one-bit (https://github.com/one-bit)",
+  "author": "ramarivera (https://github.com/ramarivera)",
   "license": "MIT",
-  "homepage": "https://github.com/one-bit/oc-mnemoria#readme",
+  "homepage": "https://github.com/ramarivera/oc-mnemoria#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/one-bit/oc-mnemoria.git"
+    "url": "git+https://github.com/ramarivera/oc-mnemoria.git"
   },
   "bugs": {
-    "url": "https://github.com/one-bit/oc-mnemoria/issues"
+    "url": "https://github.com/ramarivera/oc-mnemoria/issues"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",

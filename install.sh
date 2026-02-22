@@ -1,7 +1,7 @@
 #!/bin/sh
 set -e
 
-REPO="one-bit/oc-mnemoria"
+REPO="ramarivera/oc-mnemoria"
 COMMANDS_DIR="commands"
 CONFIG_FILE="opencode.json"
 PROJECT_DIR="$(pwd)"
@@ -51,7 +51,13 @@ EOF
     if command -v jq >/dev/null 2>&1; then
         jq '
           if (.plugin? | type) == "array" then
-            .plugin = (.plugin | map(select(. != "oc-mnemoria" and . != "oc-mnemoria/plugin" and . != "@oc-mnemoria/plugin")))
+            .plugin = (.plugin | map(select(
+              . != "oc-mnemoria"
+              and . != "oc-mnemoria/plugin"
+              and . != "@oc-mnemoria/plugin"
+              and . != "@ramarivera/oc-mnemoria"
+              and . != "@ramarivera/oc-mnemoria/plugin"
+            )))
             | if (.plugin | length) == 0 then del(.plugin) else . end
           else
             .
@@ -73,7 +79,7 @@ ensure_local_dependency() {
         cat > "$PACKAGE_FILE" <<'EOF'
 {
   "dependencies": {
-    "oc-mnemoria": "latest"
+    "@ramarivera/oc-mnemoria": "latest"
   }
 }
 EOF
@@ -82,20 +88,20 @@ EOF
     fi
 
     if command -v jq >/dev/null 2>&1; then
-        jq '.dependencies = ((.dependencies // {}) + {"oc-mnemoria": "latest"})' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
-        echo "   Ensured oc-mnemoria dependency in $PACKAGE_FILE"
-    elif grep -q '"oc-mnemoria"' "$PACKAGE_FILE" 2>/dev/null; then
-        echo "   Found oc-mnemoria dependency in $PACKAGE_FILE"
+        jq '.dependencies = ((.dependencies // {}) + {"@ramarivera/oc-mnemoria": "latest"})' "$PACKAGE_FILE" > "$PACKAGE_FILE.tmp" && mv "$PACKAGE_FILE.tmp" "$PACKAGE_FILE"
+        echo "   Ensured @ramarivera/oc-mnemoria dependency in $PACKAGE_FILE"
+    elif grep -q '"@ramarivera/oc-mnemoria"' "$PACKAGE_FILE" 2>/dev/null; then
+        echo "   Found @ramarivera/oc-mnemoria dependency in $PACKAGE_FILE"
     else
         echo "   Warning: jq not found and $PACKAGE_FILE exists without oc-mnemoria dependency."
-        echo "   Please add: \"oc-mnemoria\": \"latest\" under dependencies."
+        echo "   Please add: \"@ramarivera/oc-mnemoria\": \"latest\" under dependencies."
     fi
 }
 
 ensure_wrapper_plugin() {
     mkdir -p "$OPENCODE_DIR/plugins"
     cat > "$PLUGIN_FILE" <<'EOF'
-import OcMnemoria from "oc-mnemoria/plugin"
+import OcMnemoria from "@ramarivera/oc-mnemoria/plugin"
 
 export const OcMnemoriaPlugin = async (ctx) => OcMnemoria(ctx)
 EOF
