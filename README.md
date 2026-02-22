@@ -84,6 +84,26 @@ mnemoria --path .opencode search "authentication"
 mnemoria --path .opencode export memories.json
 ```
 
+### Custom memory path
+
+You can customize where oc-mnemoria stores data using this precedence order:
+
+1. `OC_MNEMORIA_MEMORY_DIR` environment variable
+2. `.opencode/oc-mnemoria.json` `memoryDir` value
+3. Default `.opencode`
+
+Example project config:
+
+```json
+{
+  "memoryDir": ".agents/memories/shards/my-host"
+}
+```
+
+- Relative paths resolve from `OPENCODE_PROJECT_DIR` when it is set.
+- If `OPENCODE_PROJECT_DIR` is not set, relative paths resolve from the plugin working directory.
+- Absolute paths are used as-is.
+
 ### Agent tagging
 
 Every memory entry is tagged with the agent that created it via mnemoria's

@@ -1,4 +1,8 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { afterEach } from "vitest";
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { tmpdir } from "node:os";
 import type { MemoryEntry, MemoryStats } from "../types.js";
 
 // Mock MnemoriaCli — must use a proper constructor function (not arrow fn)
@@ -38,9 +42,36 @@ interface CliMock {
   rebuild: ReturnType<typeof vi.fn>;
 }
 
+const tempDirs: string[] = [];
+
+function makeTempProjectDir(): string {
+  const dir = mkdtempSync(join(tmpdir(), "oc-mnemoria-"));
+  tempDirs.push(dir);
+  return dir;
+}
+
+function writePluginConfig(projectDir: string, memoryDir: string): void {
+  const configDir = join(projectDir, ".opencode");
+  mkdirSync(configDir, { recursive: true });
+  writeFileSync(
+    join(configDir, "oc-mnemoria.json"),
+    JSON.stringify({ memoryDir }, null, 2)
+  );
+}
+
 beforeEach(() => {
   vi.clearAllMocks();
   resetMind();
+  delete process.env.OC_MNEMORIA_MEMORY_DIR;
+  delete process.env.OPENCODE_PROJECT_DIR;
+});
+
+afterEach(() => {
+  while (tempDirs.length > 0) {
+    const dir = tempDirs.pop();
+    if (!dir) continue;
+    rmSync(dir, { recursive: true, force: true });
+  }
 });
 
 // ─── Mind.open ───────────────────────────────────────────────────────────────
@@ -59,6 +90,59 @@ describe("Mind.open", () => {
   it("accepts custom config", async () => {
     const mind = await Mind.open({ memoryDir: ".custom" });
     expect(mind.getMemoryPath()).toContain(".custom/mnemoria");
+  });
+
+  it("uses memoryDir from .opencode/oc-mnemoria.json", async () => {
+    const projectDir = makeTempProjectDir();
+    writePluginConfig(projectDir, ".agents/memories/shards/test-host");
+    process.env.OPENCODE_PROJECT_DIR = projectDir;
+
+    const mind = await Mind.open();
+    expect(mind.getMemoryPath()).toContain(
+      ".agents/memories/shards/test-host/mnemoria"
+    );
+  });
+
+  it("uses OC_MNEMORIA_MEMORY_DIR from env var", async () => {
+    const projectDir = makeTempProjectDir();
+    process.env.OPENCODE_PROJECT_DIR = projectDir;
+    process.env.OC_MNEMORIA_MEMORY_DIR = ".agents/memories/shards/from-env";
+
+    const mind = await Mind.open();
+    expect(mind.getMemoryPath()).toContain(
+      ".agents/memories/shards/from-env/mnemoria"
+    );
+  });
+
+  it("prefers env var over .opencode/oc-mnemoria.json", async () => {
+    const projectDir = makeTempProjectDir();
+    writePluginConfig(projectDir, ".agents/memories/shards/from-config");
+    process.env.OPENCODE_PROJECT_DIR = projectDir;
+    process.env.OC_MNEMORIA_MEMORY_DIR = ".agents/memories/shards/from-env";
+
+    const mind = await Mind.open();
+    expect(mind.getMemoryPath()).toContain(
+      ".agents/memories/shards/from-env/mnemoria"
+    );
+  });
+
+  it("resolves relative memoryDir against OPENCODE_PROJECT_DIR", async () => {
+    const projectDir = makeTempProjectDir();
+    writePluginConfig(projectDir, ".agents/memories/shards/relative");
+    process.env.OPENCODE_PROJECT_DIR = projectDir;
+
+    const mind = await Mind.open();
+    expect(mind.getMemoryPath()).toBe(
+      `${join(projectDir, ".agents/memories/shards/relative")}/mnemoria`
+    );
+  });
+
+  it("supports absolute memoryDir from env var", async () => {
+    const absoluteDir = join(makeTempProjectDir(), "absolute-store");
+    process.env.OC_MNEMORIA_MEMORY_DIR = absoluteDir;
+
+    const mind = await Mind.open();
+    expect(mind.getMemoryPath()).toBe(`${absoluteDir}/mnemoria`);
   });
 });
 

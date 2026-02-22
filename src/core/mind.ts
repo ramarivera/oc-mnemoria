@@ -8,6 +8,8 @@
  */
 
 import { join } from "node:path";
+import { isAbsolute, resolve } from "node:path";
+import { readFileSync } from "node:fs";
 import { MnemoriaCli } from "./mnemoria-cli.js";
 import {
   DEFAULT_CONFIG,
@@ -69,13 +71,27 @@ export class Mind {
    */
   static async open(config: Partial<PluginConfig> = {}): Promise<Mind> {
     const mergedConfig = { ...DEFAULT_CONFIG, ...config };
-    const projectDir = process.env.OPENCODE_PROJECT_DIR || process.cwd();
-    const basePath = join(projectDir, mergedConfig.memoryDir);
+    const pluginWorkingDir = process.cwd();
+    const projectDir =
+      process.env.OPENCODE_PROJECT_DIR?.trim().length
+        ? process.env.OPENCODE_PROJECT_DIR
+        : pluginWorkingDir;
+
+    const envMemoryDir = process.env.OC_MNEMORIA_MEMORY_DIR?.trim();
+    const fileMemoryDir = readMemoryDirFromProjectConfig(projectDir);
+    const selectedMemoryDir =
+      envMemoryDir && envMemoryDir.length > 0
+        ? envMemoryDir
+        : fileMemoryDir ?? mergedConfig.memoryDir;
+
+    const basePath = isAbsolute(selectedMemoryDir)
+      ? selectedMemoryDir
+      : resolve(projectDir, selectedMemoryDir);
 
     const cli = new MnemoriaCli(basePath);
     await cli.ensureReady();
 
-    return new Mind(cli, mergedConfig);
+    return new Mind(cli, { ...mergedConfig, memoryDir: selectedMemoryDir });
   }
 
   /** The current intent chain ID for a given agent. */
@@ -388,6 +404,26 @@ export class Mind {
       );
     }
     return matches[0];
+  }
+}
+
+function readMemoryDirFromProjectConfig(projectDir: string): string | undefined {
+  const configPath = join(projectDir, ".opencode", "oc-mnemoria.json");
+
+  try {
+    const raw = readFileSync(configPath, "utf8");
+    const parsed = JSON.parse(raw) as { memoryDir?: unknown };
+    if (typeof parsed.memoryDir !== "string") return undefined;
+
+    const value = parsed.memoryDir.trim();
+    return value.length > 0 ? value : undefined;
+  } catch (error) {
+    const err = error as NodeJS.ErrnoException;
+    if (err.code === "ENOENT") return undefined;
+
+    throw new Error(
+      `[oc-mnemoria] Failed to read ${configPath}: ${err.message}`
+    );
   }
 }
 
